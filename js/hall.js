@@ -107,7 +107,7 @@
     }
     try {
       if (!view) {
-        loading ||= import('./viewer.js?v=20261222h').then(m=>m.viewer(panel,rows,draw));
+        loading ||= import('./viewer.js?v=20261224a').then(m=>m.viewer(panel,rows,draw));
         view = await loading;
       }
       spatial.hidden = false;

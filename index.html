@@ -5,157 +5,276 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://uefttrpgvbsfykjagcqg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kabäuske · Platz reservieren</title>
-  <meta name="description" content="Einen Platz beim Theaterkreis Kabäuske reservieren.">
+  <title>-KABÄUSKE- Tischplaner</title>
+  <meta name="description" content="Tischplanung für den Theaterkreis Kabäuske: Gästeliste aus Excel einlesen, Wünsche erkennen, Gäste automatisch auf die Tische verteilen.">
   <link rel="icon" href="images/kabaeuske.png" type="image/png">
-  <link rel="stylesheet" href="css/style.css?v=20261222h">
-  <link rel="stylesheet" href="css/room.css?v=20261222h">
-  <link rel="stylesheet" href="css/booking.css?v=20261222h">
-  <link rel="stylesheet" href="css/guide.css?v=20261222h">
-  <link rel="stylesheet" href="css/theater.css?v=20261222h">
+  <link rel="stylesheet" href="css/style.css?v=20261224a">
+  <link rel="stylesheet" href="css/room.css?v=20261224a">
+  <link rel="stylesheet" href="css/photo.css?v=20261224a">
+  <link rel="stylesheet" href="css/booking.css?v=20261224a">
+  <link rel="stylesheet" href="css/guide.css?v=20261224a">
+  <link rel="stylesheet" href="css/planner.css?v=20261224a">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="css/theater.css?v=20261224a">
 </head>
-<body class="visitor">
+<body class="locked">
   <header class="topbar">
     <button class="brand" id="btn-home" title="Zur Startseite">
       <img src="images/kabaeuske.png" alt="">
       <span class="wordmark">KABÄUSKE</span>
-      <span class="sub">Reservierung</span>
+      <span class="sub">Tischplaner</span>
     </button>
     <nav class="steps" role="tablist">
-      <button class="step active" data-view="buchung" role="tab">Buchung</button>
+      <button class="step active" id="btn-start" data-view="excel" role="tab">Excel-Import</button>
       <button class="step" data-view="anleitung" role="tab">Anleitung</button>
+      <button class="step" data-view="buchungen" role="tab">Buchungen</button>
+      <button class="step" data-view="gaeste" role="tab">Gästeliste</button>
+      <button class="step" data-view="tische" role="tab">Tische</button>
+      <button class="step" data-view="saal" role="tab">Saalplan</button>
     </nav>
+    <button class="btn" id="login">Team anmelden</button>
+    <div class="top-actions" hidden>
+      <button class="btn ghost light" id="btn-reset" title="Alles löschen und von vorne beginnen"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg><span class="lbl"> Neu starten</span></button>
+      <button class="btn ghost light" id="btn-export" disabled title="Tischplan als Excel speichern"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span class="lbl"> Excel</span></button>
+      <button class="btn ghost light" id="btn-print" disabled title="Tischlisten und Einlassliste drucken"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></svg><span class="lbl"> Drucken</span></button>
+      <button class="btn ghost" id="logout" title="Abmelden" aria-label="Abmelden"><svg class="icon" viewBox="0 0 24 24"><path d="M10 3H3v18h7M9 12h12m-5-5 5 5-5 5"/></svg></button>
+    </div>
   </header>
 
+  <dialog id="access">
+    <div class="intro-text">
+      <div class="venue">Theaterkreis Kabäuske</div>
+      <h1>Tischplanung</h1>
+      <p>Pastor-Bouwmans-Haus · Neuss-Reuschenberg</p>
+    </div>
+    <form id="auth">
+      <img class="entry-logo" src="images/kabaeuske.png" alt="Kabäuske">
+      <h2>Masterzugang</h2>
+      <p>Hier kannst du Reservierungen laden, Gäste auf die Tische verteilen und den Saalplan drucken.</p>
+      <label>Persönlicher Schlüssel<input id="secret" type="password" autocomplete="off" required></label>
+      <p role="alert" id="auth-error"></p>
+      <button class="btn">Tischplaner öffnen</button>
+    </form>
+    <button id="cancel-login" class="linklike">Zurück zum Excel-Import</button>
+  </dialog>
   <main>
     <section class="view" id="view-anleitung">
       <div class="intro-text">
         <div class="venue">Theaterkreis Kabäuske</div>
-        <h1>Buchungen in 5 Schritten</h1>
+        <h1>Tischplanung in 4 Schritten</h1>
         <p>So funktioniert die Platzreservierung im Pastor-Bouwmans-Haus.</p>
       </div>
       <div class="guide-films"></div>
       <ol></ol>
       <div class="guide-foot">
         <div><strong>Noch Fragen?</strong><p>Bei Rückfragen melde dich per E-Mail an <b>TBD</b>.</p></div>
-        <button class="btn" data-goto="buchung">Zur Buchung</button>
+        <button class="btn" data-goto="saal">Zum Saalplan</button>
       </div>
     </section>
-    <section class="view active" id="view-buchung">
-      <div id="seat-page">
-      <div class="intro-text">
-        <div class="venue">Theaterkreis Kabäuske · Saison 2026</div>
-        <h1>Platz reservieren</h1>
-        <p>Pastor-Bouwmans-Haus · Neuss-Reuschenberg</p>
+    <!-- 1 · Gästeliste -->
+    <section class="view active" id="view-gaeste">
+      <div class="intro" id="intro">
+        <div class="intro-text">
+          <div class="venue">Theaterkreis Kabäuske</div>
+          <h1>Wer sitzt wo?</h1>
+          <p>Plane die Tischbelegung im Pastor-Bouwmans-Haus. Gruppen und Sitzwünsche werden automatisch berücksichtigt.</p>
+          <button class="preview" data-goto="saal">Saalplan ansehen <span>→</span></button>
+        </div>
+        <div class="resume" id="resume" hidden>
+          <div>
+            <strong>Aktuelle Planung</strong>
+            <span id="resume-text"></span>
+          </div>
+          <button class="btn" id="btn-resume">Weiter bearbeiten →</button>
+          <button class="btn ghost" id="btn-reset2">Alles zurücksetzen</button>
+        </div>
+        <section class="upload">
+          <h2>Gästeliste importieren</h2>
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv,.ods">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg>
+            <strong>Datei hierher ziehen</strong>
+            <span>Excel, CSV oder ODS</span>
+            <span class="choose">Datei auswählen</span>
+          </label>
+          <div class="privacy"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Excel-Dateien bleiben auf diesem Gerät.</div>
+        </section>
+        <section class="intro-actions">
+          <h2>Reservierungen</h2>
+          <button data-goto="buchungen"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M4 21V11h4v10M10 21V3h4v18M16 21v-7h4v7"/></svg><span>Übersicht der Buchungen<small>Auslastung, Saalbelegung und alle Reservierungen</small></span>→</button>
+          <button data-goto="saal"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Aus der Platzreservierung<small>Vorstellung wählen, als Excel speichern oder direkt laden</small></span>→</button>
+          <h2>Vorlagen &amp; Beispiele</h2>
+          <button id="btn-sample"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M8 4v16l12-8z"/></svg><span>Beispiel ausprobieren<small>Mit 132 fiktiven Gästen</small></span>→</button>
+          <a href="vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx" download><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M4 3h16v18H4zM4 9h16M4 15h16M10 9v12"/></svg><span>Leere Gästeliste<small>Excel-Vorlage · XLSX</small></span><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>
+          <a href="vorlage/Kabaeuske_Gaesteliste_Beispiel.xlsx" download><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h5"/></svg><span>Ausgefüllte Gästeliste<small>Beispieldatei · XLSX</small></span><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>
+        </section>
       </div>
-      <p class="notice"><strong>Testbetrieb</strong> Alle Termine 2026 sind vorbei. Probiere die Reservierung mit fiktiven Namen aus. Es entsteht keine gültige Karte.</p>
-      <ol class="stepper" aria-label="Fortschritt"><li>Termin und Personen</li><li>Platz wählen</li><li>Namen und E-Mail</li></ol>
-      <div class="book-grid">
-        <section class="book-panel">
-          <div id="setup">
-          <h2>Vorstellung wählen</h2>
-          <select aria-label="Vorstellung" id="performance"></select>
-          <div class="book-line"><span id="available" role="status"></span><button class="linklike" id="refresh">Aktualisieren</button></div>
-          <div class="party"><label for="quantity">Anzahl der Personen</label>
-            <select id="quantity" disabled><option value="1">1 Person</option><option value="2">2 Personen</option><option value="3">3 Personen</option><option value="4">4 Personen</option><option value="5">5 Personen</option><option value="6">6 Personen</option><option value="7">7 Personen</option><option value="8">8 Personen</option><option value="9" hidden disabled>9 Personen</option><option value="10" hidden disabled>10 Personen</option></select>
+
+      <div id="guest-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Gästeliste <span class="muted" id="file-name"></span></h2>
+            <p class="muted small">Präferenzen können hier direkt korrigiert werden – die Erkennung aktualisiert sich sofort.</p>
           </div>
-          <h2>Wie möchtest du sitzen?</h2>
-          <div class="choices">
-            <label><input type="radio" name="choice" value="fixed" checked><span>Platz selbst wählen<small>Freie Tische und Stühle im nächsten Schritt</small></span></label>
-            <label><input type="radio" name="choice" value="later"><span>Nur Ticket reservieren<small>Wir teilen dir später einen Platz zu</small></span></label>
+          <div class="panel-actions">
+            <label class="btn ghost">Andere Datei…<input type="file" id="file2" accept=".xlsx,.xls,.xlsm,.csv,.ods" hidden></label>
+            <button class="btn" data-goto="saal">Weiter zum Saalplan →</button>
           </div>
+        </div>
+        <div class="kpis" id="guest-kpis"></div>
+        <div class="notice" id="file-warnings" hidden></div>
+        <div class="filterbar">
+          <input type="search" id="guest-search" placeholder="Name, Gruppe oder Wunsch suchen…">
+          <label class="check"><input type="checkbox" id="only-warn"> nur Einträge mit Hinweisen</label>
+          <label class="check"><input type="checkbox" id="only-pref"> nur Einträge mit Wünschen</label>
+        </div>
+        <div class="table-wrap">
+          <table class="grid" id="guest-table">
+            <thead><tr><th>#</th><th>Name</th><th>Gruppe / Buchung</th><th class="w-pref">Präferenzen (Text aus Excel)</th><th>Erkannt</th><th>Tisch</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · Tische -->
+    <section class="view" id="view-tische">
+      <div class="panel-head">
+        <div>
+          <h2>Tische im Saal</h2>
+          <p class="muted small">Der Bereich bestimmt die Reihe im Saalplan (von der Bühne aus: Parkett, Empore 1, 2, 3).
+            Die Merkmale werden mit den Gästewünschen abgeglichen.</p>
+        </div>
+        <div class="panel-actions">
+          <button class="btn ghost" id="btn-table-reset">Standard-Saal</button>
+          <button class="btn ghost" id="btn-table-add">+ Tisch</button>
+          <button class="btn" data-goto="saal">Weiter zum Saalplan →</button>
+        </div>
+      </div>
+      <div class="kpis" id="table-kpis"></div>
+      <div class="table-wrap">
+        <table class="grid" id="table-table">
+          <thead><tr><th>Tisch</th><th>Bereich</th><th>Plätze</th><th>Merkmale</th><th>Bezeichnung (optional)</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <datalist id="bereiche"><option>Parkett</option><option>Empore 1</option><option>Empore 2</option><option>Empore 3</option></datalist>
+    </section>
+
+    <!-- Buchungsübersicht -->
+    <section class="view" id="view-buchungen">
+      <div class="panel-head">
+        <h2>Buchungen <span id="dash-status" role="status"></span></h2>
+        <div class="panel-actions"><button class="btn ghost" id="dash-refresh">Aktualisieren</button><button class="btn" id="dash-all" disabled title="Alle Buchungen der Saison, je Vorstellung ein eigenes Blatt">Alle Buchungen als Excel</button></div>
+      </div>
+      <div class="dash-tiles" id="dash-totals"></div>
+      <div class="dash-layout">
+        <section class="dash-card">
+          <h3>Auslastung je Vorstellung</h3>
+          <p class="dash-legend"><span><i class="fixed"></i>Mit Platz</span><span><i class="open"></i>Platz folgt</span><span><i class="free"></i>Frei bis 136</span></p>
+          <div id="dash-shows"></div>
+        </section>
+        <section class="dash-card" id="dash-detail" hidden>
+          <div class="dash-head">
+            <h3 id="dash-title"></h3>
+            <div><button class="btn ghost" id="dash-export">Als Excel speichern</button><button class="btn" id="dash-plan" data-goto="saal">Zum Saalplan</button></div>
           </div>
-          <div id="pick" hidden>
-            <div class="pick-head"><h2>Tisch und Platz wählen</h2><button type="button" class="linklike" id="back-setup">← Termin oder Personen ändern</button></div><div id="selection" aria-live="polite"></div>
-            <div id="flat"><div class="seat-key"><span>Verfügbar</span><span>Belegt</span></div>
-            <div id="mini-room"></div>
-            <div class="stage">Bühne</div>
-            <h3 id="seat-heading">Platz wählen</h3>
-            <div id="chairs"></div>
-            <p class="small muted">Die Bühne liegt unten. Grau markierte Plätze sind bereits belegt.</p></div>
+          <div class="dash-tiles" id="dash-show-totals"></div>
+          <div id="dash-hall"></div>
+          <div class="dash-stage">Bühne</div>
+          <p id="dash-open"></p>
+          <div id="dash-reservations">
+            <div class="dash-head"><h3>Reservierungen</h3><input type="search" id="dash-search" placeholder="Name, Tisch oder Wunsch suchen" aria-label="Reservierungen durchsuchen"></div>
+            <table id="dash-table"><thead><tr><th>Gebucht von</th><th class="num">Personen</th><th>Gäste und Plätze</th><th>Wünsche und Hinweise</th><th class="num">Eintritt</th></tr></thead><tbody id="dash-list"></tbody></table>
+            <p id="dash-empty" class="muted" hidden></p>
           </div>
         </section>
-        <form class="book-panel" id="reserve">
-          <h2>Deine Reservierung</h2>
-          <div class="ticket"><strong id="date-label"></strong><p id="summary"></p></div>
-          <p class="small muted">Bitte nutze im Test erfundene Namen. Deine Buchung gilt 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzhinweise</a></p>
-          <div id="conditions">
-            <div class="book-line"><strong>Eintritt für Erwachsene vor Ort</strong><strong id="total">12,00 €</strong></div>
-            <p><b>Deine Reservierung ist verbindlich.</b> Du verpflichtest dich, den Eintritt für alle reservierten Plätze vor Ort in bar oder mit Karte zu zahlen. Wer ohne rechtzeitige Stornierung nicht erscheint, wird als No-Show vermerkt. Im Testbetrieb zahlst du nichts.</p>
-          </div>
-          <p class="small" id="cancel-info" role="status"></p>
-          <button class="btn" id="submit-ticket" disabled>Weiter zur Platzwahl →</button>
-          <p role="alert" id="booking-error"></p>
+      </div>
+      <div id="dash-tip" role="tooltip" hidden></div>
+    </section>
 
-          <details id="cancel-box"><summary>Testreservierung stornieren</summary><p>Der Code storniert alle Plätze dieser Reservierung gemeinsam.</p>
-            <p id="cancel-state" class="small">Wähle die passende Vorstellung und gib deinen Stornocode ein.</p>
-            <input id="code" type="text" aria-label="Stornocode" placeholder="z. B. K7MF-3QX9" autocomplete="off">
-            <button class="btn ghost" type="button" id="undo">Reservierung stornieren</button>
-          </details>
-        </form>
-      </div>
-      </div>
-      <section id="checkout" hidden>
-        <div class="intro-text"><div class="venue">Kabäuske · Reservierung</div>
-          <h1>Wer kommt mit?</h1><p id="checkout-date"></p>
+    <!-- 3 · Saalplan -->
+    <section class="view" id="view-saal">
+      <div class="panel-head">
+        <h2>Saalplan <span class="muted small" id="current-plan"></span></h2>
+        <div class="modes" role="group" aria-label="Ansicht">
+          <button aria-pressed="true" id="plan"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Plan</button>
+          <button aria-pressed="false" id="photo"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M16 8h.1"/></svg>Foto</button>
         </div>
-        <ol class="stepper" aria-label="Fortschritt"><li>Termin und Personen</li><li>Platz wählen</li><li>Namen und E-Mail</li></ol>
-        <form id="checkout-form" class="book-panel" autocomplete="off">
-          <h2>Wer reserviert?</h2>
-          <p class="small muted">Testbetrieb · Bitte verwende nur erfundene Namen. Die Plätze sind erst nach der Bestätigung reserviert.</p>
-          <label>Name der buchenden Person<input required maxlength="70" id="booker" placeholder="Vor- und Nachname"></label>
-          <label id="mail-field">E-Mail für die Bestätigung<input type="email" id="email" required maxlength="254" autocomplete="email" placeholder="Nur deine eigene Adresse"></label>
-          <p id="mail-status" class="small muted"></p>
-          <h2>Gäste und Plätze</h2>
-          <label class="same"><input type="checkbox" id="same" checked> Ich nutze den ersten Platz selbst</label>
-          <div id="guest-names"></div>
-          <div id="wishes">
-            <h2>Mit wem möchtet ihr sitzen?</h2>
-            <p class="small muted">Deine Gruppe bleibt möglichst zusammen. Hier geht es um Gäste aus anderen Reservierungen. Das Team versucht, die Wünsche zu erfüllen.</p>
-            <label>Gerne am selben Tisch mit <small>(optional, bis zu 3 Namen mit Komma)</small><input type="text" id="with" placeholder="z. B. Familie Becker, Gabi Roth"></label>
-            <label>Verein, Firma oder Freundeskreis <small>(optional)</small><input type="text" id="club" maxlength="60" placeholder="z. B. Kegelclub Alle Neune"></label>
-            <p class="small muted">Ihr kommt mit mehreren Reservierungen? Tragt überall denselben Namen ein.</p>
-            <label>Bevorzugter Bereich<select id="zone"><option value="">Egal</option><option value="vorne">Vorne, nah an der Bühne</option><option value="hinten">Weiter hinten</option><option value="empore">Auf der Empore</option></select></label>
-            <label class="same"><input type="checkbox" id="edge"> Tisch am Rand oder Gang</label>
-            <details><summary>Lieber nicht am selben Tisch mit …</summary>
-              <label>Namen <small>(optional, bis zu 3, nur für das Team sichtbar)</small><input type="text" id="without" placeholder="z. B. Uwe Brandt"></label>
-            </details>
-          </div>
-          <h2>Gut zu wissen</h2>
-          <label class="same"><input type="checkbox" id="step-free"> Wir brauchen einen Platz ohne Stufen</label>
-          <p class="small muted">Nur das Parkett (Tische 1 bis 5) ist ohne Stufen erreichbar. Das Team prüft die Angabe. Bitte keine Gründe oder Diagnosen nennen.</p>
-          <label for="note">Besondere Hinweise <small>(optional)</small></label>
-          <textarea id="note" rows="2" maxlength="180" disabled placeholder="z. B. Geburtstag oder Kinderstuhl"></textarea>
-          <div class="ticket"><strong id="checkout-total"></strong><p id="checkout-deadline"></p></div>
-          <p class="small"><b>Verbindliche Reservierung:</b> Du zahlst den Eintritt für alle Plätze vor Ort. Nichterscheinen ohne rechtzeitige Stornierung wird als No-Show vermerkt. Im Testbetrieb zahlst du nichts. Die Testdaten verfallen nach 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p>
-          <p id="checkout-error" role="alert"></p>
-          <div class="checkout-actions"><button type="button" class="btn ghost" id="back-pick">Zurück zur Auswahl</button>
-          <button class="btn" id="finish">Zahlungspflichtig reservieren</button></div>
-        </form>
+      </div>
+      <section class="quick-plan">
+        <div>
+          <label for="performance">Reservierungen der Vorstellung</label>
+          <select id="performance"></select>
+        </div>
+        <button class="btn" id="import">Laden &amp; verteilen</button>
+        <button class="btn ghost" id="export-bookings" title="Reservierungen dieser Vorstellung als Gästeliste für den Excel-Import speichern">Als Excel speichern</button>
+        <button class="btn ghost" data-goto="gaeste" id="file-link">Gästeliste öffnen</button>
+        <p id="plan-status" role="status"></p>
       </section>
-      <div id="success-page" hidden>
-          <section id="receipt" hidden>
-            <h3>Testreservierung bestätigt</h3><p id="confirmation"></p>
-            <small>Stornocode sicher aufbewahren</small><code id="booking-id"></code>
-            <a id="download" download="Kabaeuske-Bestaetigung.html">Bestätigung speichern</a>
-            <p class="small" id="delivery"></p>
-          </section>
-        <button class="btn" id="again">Weitere Reservierung</button>
+      <div class="saal-toolbar">
+        <button class="btn primary" id="btn-run">✦ Automatisch verteilen</button>
+        <button class="btn ghost" id="btn-rerun" title="Andere Variante mit gleich guter Bewertung suchen">↻ Neue Variante</button>
+        <button class="btn ghost" id="btn-unpin" title="Alle manuell gesetzten Plätze wieder freigeben">Fixierungen lösen <span id="pin-count"></span></button>
+        <label class="check"><input type="checkbox" id="move-group" checked> Gruppe beim Verschieben mitnehmen</label>
+        <div class="progress" id="progress" hidden><span></span></div>
+      </div>
+      <div class="saal-layout">
+        <div class="room-wrap"><div class="saal" id="saal">
+          <div class="empty-state" id="saal-empty">
+            <p>Noch keine Gästeliste geladen.</p>
+            <button class="btn" data-goto="gaeste">Zur Gästeliste</button>
+          </div>
+        </div>
+        <p hidden id="photo-note" class="small muted">Blick von der Bühne · Die Tischnummern markieren ungefähre Positionen.</p></div>
+        <aside class="sidebar" id="sidebar">
+          <div class="kpis vertical" id="saal-kpis"></div>
+          <div class="side-block" id="unplaced-block" hidden>
+            <h3>Ohne Tisch</h3>
+            <div class="chips dropzone-list" id="unplaced" data-table=""></div>
+          </div>
+          <div class="side-block">
+            <h3>Offene Wünsche</h3>
+            <ul class="open-list" id="open-list"></ul>
+          </div>
+          <div class="side-block info" id="info-block" hidden>
+            <h3>Hinweise</h3>
+            <ul id="info-list"></ul>
+          </div>
+          <p class="muted small help">Tipp: Namen per Drag &amp; Drop an einen anderen Tisch ziehen. Verschobene Gäste werden fixiert (📌) und bleiben beim nächsten automatischen Verteilen an ihrem Platz.</p>
+        </aside>
       </div>
     </section>
   </main>
 
+  <!-- Detail-Ansicht eines Gastes -->
+  <div class="drawer" id="drawer" hidden>
+    <div class="drawer-card" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <button class="drawer-close" id="drawer-close" aria-label="Schließen">×</button>
+      <div id="drawer-body"></div>
+    </div>
+  </div>
+
+  <div role="status" class="toast" id="toast" hidden></div>
+  <div id="print-area"></div>
+
   <footer class="foot">
-    <span>Reservierungen für den Theaterkreis -KABÄUSKE- · Neuss-Reuschenberg</span>
-    <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></nav>
+    <span>Tischplaner für den Theaterkreis -KABÄUSKE- · Neuss-Reuschenberg</span>
+    <nav aria-label="Rechtliches"><a href="https://alexanderleusch.github.io/kabaeuske/">Platzreservierung</a> · <a href="https://alexanderleusch.github.io/kabaeuske/impressum.html">Impressum</a> · <a href="https://alexanderleusch.github.io/kabaeuske/datenschutz.html">Datenschutz</a></nav>
+    <button class="linklike" id="btn-clear" hidden>Gespeicherte Daten auf diesem Gerät löschen</button>
   </footer>
 
-  <script src="js/parse.js?v=20261222h"></script>
-  <script src="js/furniture.js?v=20261222h"></script>
-  <script src="js/season.js?v=20261222h"></script>
-  <script src="js/gaesteliste.js?v=20261222h"></script>
-  <script src="js/booking.js?v=20261222h"></script>
-  <script src="js/hall.js?v=20261222h"></script>
-  <script src="js/guide.js?v=20261222h"></script>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="js/parse.js?v=20261224a"></script>
+  <script src="js/allocate.js?v=20261224a"></script>
+  <script src="js/furniture.js?v=20261224a"></script>
+  <script src="js/gaesteliste.js?v=20261224a"></script>
+  <script src="js/app.js?v=20261224a"></script>
+  <script src="js/photo.js?v=20261224a"></script>
+  <script src="js/season.js?v=20261224a"></script>
+  <script src="js/dashboard.js?v=20261224a"></script>
+  <script src="js/planner.js?v=20261224a"></script>
+  <script src="js/hall.js?v=20261224a"></script>
+  <script src="js/guide.js?v=20261224a"></script>
 </body>
 </html>
