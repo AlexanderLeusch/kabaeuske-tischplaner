@@ -32,7 +32,7 @@
     });
     return [...groups.values()];
   }
-  const place = seat => seat ? 'Tisch ' + seat.replace('-', ' · Platz ') : 'Platz folgt';
+  const place = p => p.seat ? 'Tisch ' + p.seat.replace('-', ' · Platz ') : KabGaesteliste.zoneOf(p.note) ? KabGaesteliste.zoneOf(p.note) + ' · Tisch folgt' : 'Platz folgt';
 
   window.startDashboard = (load, onData = () => {}) => {
     const view = el('view-buchungen'), status = el('dash-status'), tip = el('dash-tip');
@@ -126,7 +126,12 @@
           tooltip(box, text);
           list.append(box);
         }
-        line.append(make('span', 'dash-zone-name', zone), list);
+        // Gebucht im Bereich, auch ohne zugeteilten Tisch
+        const here = tables.filter(t => t.bereich === zone);
+        const booked = rows.filter(r => r.seat ? here.some(t => t.nr === Number(r.seat.split('-')[0])) : KabGaesteliste.zoneOf(r.note) === zone).length;
+        const name = make('span', 'dash-zone-name', zone);
+        name.append(make('small', '', `${booked} von ${here.reduce((sum, t) => sum + t.cap, 0)}`));
+        line.append(name, list);
         return line;
       }));
     }
@@ -134,13 +139,13 @@
     function renderList(rows) {
       const query = el('dash-search').value.trim().toLowerCase();
       const all = reservations(rows);
-      const hits = all.filter(r => !query || [r.booker, r.note, ...r.people.flatMap(p => [p.name, place(p.seat)])].join(' ').toLowerCase().includes(query));
+      const hits = all.filter(r => !query || [r.booker, r.note, ...r.people.flatMap(p => [p.name, place(p)])].join(' ').toLowerCase().includes(query));
       el('dash-list').replaceChildren(...hits.map(r => {
         const line = make('tr');
         const guests = make('td');
         for (const p of r.people) {
           const guest = make('div', 'dash-guest');
-          guest.append(make('span', '', p.name), make('small', p.seat ? '' : 'open', place(p.seat)));
+          guest.append(make('span', '', p.name), make('small', p.seat ? '' : 'open', place(p)));
           guests.append(guest);
         }
         const booker = make('td', 'dash-booker', r.booker);

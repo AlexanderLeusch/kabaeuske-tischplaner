@@ -1,6 +1,6 @@
 # Kabäuske · Tischplaner
 
-Stand 24. Dezember 2026 · Theaterkreis -KABÄUSKE- e. V. · Pastor-Bouwmans-Haus, Neuss-Reuschenberg
+Stand 26. Dezember 2026 · Theaterkreis -KABÄUSKE- e. V. · Pastor-Bouwmans-Haus, Neuss-Reuschenberg
 
 Dieses Projekt bereitet den Theaterabend vor: Gäste auf Tische verteilen, Einlassliste und Tischkarten ausgeben. Die Buchungen kommen aus der [Reservierung](https://github.com/AlexanderLeusch/kabaeuske), einem eigenen Projekt, oder aus einer Excel-Liste. Beide Bereiche nutzen dieselben Tischnummern. Die Tischplanung findet auf dem Gerät des Teams statt.
 
@@ -19,7 +19,7 @@ Die 15 [Vereinstermine der Saison 2026](https://www.kabaeuske.de/termine) vom 25
 Der Teamlink startet auf „Wer sitzt wo?“ mit dem Excel-Import. Daneben steht die Anleitung. Die Startseite ist sichtbar, geschützte Funktionen und Namenslisten erfordern den Masterschlüssel. Diesen privat verwahren. Vor einem Schlüsselwechsel den lokalen Plan exportieren.
 
 - **Excel.** Eine Vorlage aus dem Ordner `vorlage/` verwenden oder das Beispiel mit 132 fiktiven Gästen öffnen. Excel, CSV und ODS werden im Browser verarbeitet. Gruppen und Sitzwünsche nach dem Import kontrollieren.
-- **Online.** Im Saalplan die richtige Vorstellung wählen und „Laden & verteilen“ drücken. Fest reservierte Stühle bleiben erhalten. Flexible Tickets werden im lokalen Plan verteilt. „Als Excel speichern“ erzeugt dieselben Reservierungen als Gästeliste mit Namen, Gruppen, Wünschen und festen Plätzen. Diese Datei öffnet der Excel-Import ohne Nacharbeit. Importe ersetzen den bisherigen Stand. Excel und Onlinebestand werden dabei nicht automatisch zusammengeführt.
+- **Online.** Im Saalplan die richtige Vorstellung wählen und „Laden & verteilen“ drücken. Wer bei der Reservierung das Parkett oder eine Empore gewählt hat, bekommt dort einen Tisch. Tickets ohne Bereich verteilt der Planer frei. „Als Excel speichern“ erzeugt dieselben Reservierungen als Gästeliste mit Namen, Gruppen, Wünschen und festem Bereich. Diese Datei öffnet der Excel-Import ohne Nacharbeit. Importe ersetzen den bisherigen Stand. Excel und Onlinebestand werden dabei nicht automatisch zusammengeführt.
 - **Prüfung.** Zuerst fehlende Gäste, Überbelegung und Konflikte prüfen, dann offene Wünsche. Im Plan Gäste verschieben und gegebenenfalls Gruppen mitnehmen. Eine manuelle Fixierung bindet an einen Tisch. Vor einer neuen Variante die gewünschte Fassung exportieren.
 - **Einlass.** Excel enthält Tischplan, alphabetische Liste und Wunschprüfung. Der Druck liefert Plan, Einlassliste und Tischkarten mit Logo und Namen im Fensterrahmen. Vor dem Drucken lädt die Anwendung Bilder und Schriftarten. Exporte und Ausdrucke geschützt verwahren und nach Gebrauch löschen.
 
@@ -27,7 +27,7 @@ Die Planung schreibt manuelle Änderungen nicht in das öffentliche Kontingent z
 
 ### Warum trotz null Konflikten Wünsche offen sein können
 
-Die Konfliktzahl erfasst unerwünschte Tischgemeinschaften und unerfüllte Anforderungen an Barrierefreiheit. Wünsche wie „mit Familie Hoffmann“ oder „Tisch 99“ können offen bleiben, ohne einen solchen Konflikt auszulösen. Auch eine Gruppe mit elf Personen passt nicht an einen einzelnen Tisch. Die automatische Verteilung probiert Verschiebungen und Tausche aus und behält die beste gefundene Lösung. Das Team entscheidet über verbleibende Wünsche.
+Die Konfliktzahl erfasst unerwünschte Tischgemeinschaften unerfüllte Anforderungen an Barrierefreiheit und Gäste außerhalb ihres gebuchten Bereichs. Wünsche wie „mit Familie Hoffmann“ oder „Tisch 99“ können offen bleiben, ohne einen solchen Konflikt auszulösen. Auch eine Gruppe mit elf Personen passt nicht an einen einzelnen Tisch. Die automatische Verteilung probiert Verschiebungen und Tausche aus und behält die beste gefundene Lösung. Das Team entscheidet über verbleibende Wünsche.
 
 ## 3. Saal und Gestaltung
 

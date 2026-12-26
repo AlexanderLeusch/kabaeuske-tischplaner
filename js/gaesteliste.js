@@ -9,7 +9,7 @@
   else root.KabGaesteliste = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const COLUMNS = ['Nr', 'Vorname', 'Nachname', 'Gruppe / Buchung', 'Präferenzen', 'Bemerkung', 'Fester Tisch', 'Fester Platz', 'Verein'];
+  const COLUMNS = ['Nr', 'Vorname', 'Nachname', 'Gruppe / Buchung', 'Präferenzen', 'Bemerkung', 'Fester Tisch', 'Fester Platz', 'Verein', 'Fester Bereich'];
   const ZONES = { vorne: 'vorne', hinten: 'hinten', empore: 'Empore' };
   const PREFIX = 'Wünsche: ';
   const NOTE_LIMIT = 180; // Grenze des Buchungsdienstes für das Hinweisfeld
@@ -27,9 +27,10 @@
   /*
    * Der Buchungsdienst kennt nur ein Hinweisfeld. Die Wünsche stehen darin als lesbarer Text:
    *   Wünsche: mit Gabi Roth; vorne; Verein Kegelclub | Geburtstag
+   * Ein fest gewählter Bereich steht immer zuerst: „Bereich Empore 2“. Der Buchungsdienst zählt danach die Plätze.
    */
   function packNote(w, hint) {
-    const items = [];
+    const items = w.zone ? ['Bereich ' + w.zone] : [];
     for (const name of w.mit || []) items.push('mit ' + name);
     for (const name of w.nicht || []) items.push('nicht mit ' + name);
     if (ZONES[w.bereich]) items.push(ZONES[w.bereich]);
@@ -46,6 +47,8 @@
     const verein = items.find(s => s.startsWith('Verein ')) || '';
     return { wishes: items.filter(s => s !== verein), verein: verein.slice(7), hint: cut < 0 ? '' : text.slice(cut + 3) };
   }
+
+  const zoneOf = note => /^Bereich (Parkett|Empore [1-3])$/.exec(unpackNote(note).wishes[0] || '')?.[1] || '';
 
   /** Eine Zeile je Person. Wünsche stehen bei der ersten Person der Reservierung. */
   function toGuests(rows) {
@@ -64,10 +67,11 @@
     return list.map(item => {
       const { row, first, verein, hint } = item;
       const [, tisch, platz] = /^(\d+)-(\d+)$/.exec(row.seat || '') || [];
+      const zone = tisch ? '' : zoneOf(row.note);
       let praef = [], bemerkung = '';
       if (first) {
         // Wer seinen Stuhl selbst gewählt hat, wird nicht mehr verteilt.
-        praef = tisch ? item.wishes.filter(w => w === 'barrierefrei') : [...item.wishes];
+        praef = tisch ? item.wishes.filter(w => w === 'barrierefrei') : item.wishes.slice(zone ? 1 : 0);
         if (!tisch) for (const mate of clubs.get(key(verein)) || []) {
           const wish = 'mit ' + mate.row.name.trim();
           if (mate !== item && !praef.includes(wish)) praef.push(wish);
@@ -82,7 +86,8 @@
         bemerkung,
         tisch: tisch ? Number(tisch) : null,
         platz: platz ? Number(platz) : null,
-        verein
+        verein,
+        bereich: zone
       };
     });
   }
@@ -98,8 +103,8 @@
       XLSX.utils.book_append_sheet(wb, ws, name);
     };
     add('Gäste', [COLUMNS, ...guests.map((g, i) =>
-      [i + 1, g.vorname, g.nachname, g.gruppe, g.praef, g.bemerkung, g.tisch, g.platz, g.verein])],
-    [5, 16, 20, 18, 52, 36, 13, 13, 24], true);
+      [i + 1, g.vorname, g.nachname, g.gruppe, g.praef, g.bemerkung, g.tisch, g.platz, g.verein, g.bereich])],
+    [5, 16, 20, 18, 52, 36, 13, 13, 24, 15], true);
     add('Tische', [['Tisch', 'Bezeichnung', 'Bereich', 'Plätze', 'Merkmale'],
       ...tables.map(t => [t.nr, t.name, t.bereich, t.cap, t.tags.join(', ')])], [8, 18, 14, 9, 36], true);
     const fixed = guests.filter(g => g.tisch).length;
@@ -113,7 +118,8 @@
       ['So geht es weiter', 'Diese Datei im Tischplaner unter „Excel-Import“ öffnen und danach den Saalplan aufrufen.'],
       ['Gruppe / Buchung', 'Gleicher Eintrag = eine Reservierung. Diese Personen bleiben zusammen.'],
       ['Präferenzen', 'Wünsche der Reservierung. Sie stehen bei der ersten Person und gelten für die ganze Gruppe.'],
-      ['Fester Tisch / Platz', 'Selbst gewählter Stuhl. Der Tischplaner verschiebt ihn nicht.'],
+      ['Fester Bereich', 'Selbst gewählter Bereich (Parkett oder Empore). Der Tischplaner sucht den Tisch nur dort.'],
+      ['Fester Tisch / Platz', 'Fest vergebener Stuhl. Der Tischplaner verschiebt ihn nicht.'],
       ['Verein', 'Reservierungen mit gleichem Vereinsnamen sind in den Präferenzen gegenseitig eingetragen.'],
       ['Datenschutz', 'Die Datei enthält Namen und Sitzwünsche. Nur im Team verwenden und nach der Vorstellung löschen.']
     ], [26, 95]);
@@ -165,7 +171,7 @@
         const [table, seat] = (row.seat || '').split('-').map(Number);
         const size = row.group ? rows.filter(r => r.group === row.group).length : 1;
         return [booked, clock, row.booker || row.name, size, row.name, table || null, seat || null,
-          row.seat ? 'selbst gewählt' : 'Platz folgt', wishes.join('; '), verein, hint, price];
+          row.seat ? 'selbst gewählt' : zoneOf(row.note) || 'Platz folgt', wishes.join('; '), verein, hint, price];
       });
       const sheet = [SEASON_COLUMNS, ...data];
       const weekday = date.slice(0, 2);
@@ -174,5 +180,5 @@
     return wb;
   }
 
-  return { COLUMNS, NOTE_LIMIT, SEASON_COLUMNS, packNote, unpackNote, splitName, toGuests, workbook, bookedAt, seasonWorkbook };
+  return { COLUMNS, NOTE_LIMIT, SEASON_COLUMNS, packNote, unpackNote, zoneOf, splitName, toGuests, workbook, bookedAt, seasonWorkbook };
 });

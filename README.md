@@ -39,10 +39,11 @@ Der Bereich **Buchungen** im Tischplaner zeigt nach der Anmeldung gebuchte Ticke
 | Spalte | Pflicht | Bedeutung |
 |---|---|---|
 | Vorname, Nachname | ja | eine Zeile pro Person |
-| Gruppe / Buchung | nein | gleicher Eintrag = sitzt sicher am selben Tisch |
+| Gruppe / Buchung | nein | gleicher Eintrag = sitzt am selben Tisch, solange dort genug Plätze frei sind |
 | Präferenzen | nein | Freitext, z. B. `mit Familie Becker; vorne`, `nicht neben Uwe Brandt`, `barrierefrei`, `Tisch 12` |
 | Bemerkung | nein | wird nur angezeigt und exportiert |
-| Fester Tisch, Fester Platz | nein | selbst gewählter Stuhl aus der Reservierung, bleibt gesperrt |
+| Fester Bereich | nein | bei der Reservierung gewählt: `Parkett`, `Empore 1`, `Empore 2` oder `Empore 3`. Der Tisch wird nur dort gesucht |
+| Fester Tisch, Fester Platz | nein | fest vergebener Stuhl, bleibt gesperrt |
 | Verein | nein | Information aus der Reservierung |
 
 Vorlagen: [leere Vorlage](vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx) · [Beispiel mit fiktiven Gästen](vorlage/Kabaeuske_Gaesteliste_Beispiel.xlsx). Das Blatt „Anleitung“ erklärt alle erkannten Formulierungen.

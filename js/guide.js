@@ -1,9 +1,9 @@
 (() => {
   const panel = document.getElementById('view-anleitung');
   const steps = [
-    ['Daten laden','Wähle im Saalplan die Vorstellung und klicke auf „Laden & verteilen“. Freie Tickets werden automatisch zugeteilt. Mit „Als Excel speichern“ erhältst du dieselben Daten als Gästeliste. Du kannst sie bearbeiten und unter „Excel-Import“ wieder öffnen. Ein Import ersetzt die lokale Planung. Sichere sie vorher über „Excel“.','<b>Excel</b><span>Gästeliste</span>'],
+    ['Daten laden','Wähle im Saalplan die Vorstellung und klicke auf „Laden & verteilen“. Alle Gäste bekommen automatisch einen Tisch, im gebuchten Bereich, falls sie einen gewählt haben. Mit „Als Excel speichern“ erhältst du dieselben Daten als Gästeliste. Du kannst sie bearbeiten und unter „Excel-Import“ wieder öffnen. Ein Import ersetzt die lokale Planung. Sichere sie vorher über „Excel“.','<b>Excel</b><span>Gästeliste</span>'],
     ['Saal vorbereiten','Prüfe die Namen, Gruppen und Sitzwünsche. Unter „Tische“ siehst du die Kapazitäten. Die Online-Reservierung verwendet immer den Standardsaal.','<b>18</b><span>Tische · 136 Plätze</span>'],
-    ['Gäste verteilen','Bei Bedarf kannst du über „Automatisch verteilen“ neu planen. Klicke auf einen Tisch, um seine Gäste zu sehen. In der Ansicht „Plan“ ziehst du einen Namen auf einen anderen Tisch oder öffnest die Gastdetails. Feste Reservierungen bleiben erhalten.','<div class="guide-table">'+KabFurniture.tischSvg({nr:8,cap:7})+'</div>'],
+    ['Gäste verteilen','Bei Bedarf kannst du über „Automatisch verteilen“ neu planen. Klicke auf einen Tisch, um seine Gäste zu sehen. In der Ansicht „Plan“ ziehst du einen Namen auf einen anderen Tisch oder öffnest die Gastdetails. Der gebuchte Bereich gilt dabei als feste Vorgabe.','<div class="guide-table">'+KabFurniture.tischSvg({nr:8,cap:7})+'</div>'],
     ['Prüfen und ausgeben','Kontrolliere offene Wünsche, Konflikte und die Zahl der Gäste ohne Tisch. Die Planung ist eine lokale Kopie. Lade nach Buchungsschluss den aktuellen Stand, verteile die Plätze und exportiere oder drucke das Ergebnis. Melde dich anschließend ab.','<b>✓</b><span>Excel · Druck</span>']
   ];
   const films = [

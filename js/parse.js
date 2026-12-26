@@ -238,6 +238,7 @@
     bemerkung: /^(bemerkung|bemerkungen|notiz|notizen|kommentar|info|hinweis)/,
     festTisch: /^(fester tisch|reservierter tisch)$/,
     festPlatz: /^(fester platz|reservierter platz)$/,
+    festBereich: /^(fester bereich|gewaehlter bereich)$/,
     verein: /^verein$/,
     anwesend: /^(anwesend|kommt|zusage|status|aktiv)$/,
   };
@@ -267,6 +268,7 @@
     const cFull = cV < 0 ? colIndex(header, COLS.vollname) : -1;
     const cT = colIndex(header, COLS.festTisch);
     const cS = colIndex(header, COLS.festPlatz);
+    const cBer = colIndex(header, COLS.festBereich);
     const cVer = colIndex(header, COLS.verein);
     const cG = colIndex(header, COLS.gruppe, [cT, cS]);
     const cP = colIndex(header, COLS.praef, [cT, cS]);
@@ -294,6 +296,7 @@
         bemerkung: cB >= 0 ? String(row[cB] ?? '').trim() : '',
         zeile: r + 1,
         verein: cVer >= 0 ? String(row[cVer] ?? '').trim() : '',
+        bereich: cBer >= 0 ? String(row[cBer] ?? '').trim() : '',
         festTisch: cT >= 0 ? parseInt(row[cT], 10) || null : null,
         festPlatz: cS >= 0 ? parseInt(row[cS], 10) || null : null,
       });
@@ -393,7 +396,8 @@
   /** Wertet alle Präferenzen aus (nach Änderungen erneut aufrufen). */
   function analyze(guests) {
     const idx = buildIndex(guests);
-    return guests.map((g, i) => parsePreference(g.praef, idx, i));
+    // Ein bei der Reservierung gewählter Bereich ist verbindlich und kein bloßer Wunsch.
+    return guests.map((g, i) => ({ ...parsePreference(g.praef, idx, i), area: g.bereich || '' }));
   }
 
   return { norm, levenshtein, ZONES, ZONE_BY_TAG, parseTags, buildIndex, resolveTarget, parsePreference, readWorkbook, readGuests, readTables, defaultTables, analyze };

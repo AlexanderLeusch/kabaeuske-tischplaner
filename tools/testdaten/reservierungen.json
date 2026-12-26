@@ -19,28 +19,28 @@
  },
  {
   "id": "00000000-0000-4000-8000-000000000003",
-  "name": "Ole Winter",
-  "booker": "Ole Winter",
+  "name": "Anna Becker",
+  "booker": "Petra Becker",
   "seat": null,
-  "note": "Wünsche: mit Karin von der Heide; Verein tennis 09",
-  "group": "",
+  "note": "Wünsche: mit Gabi Roth; vorne; Verein Kegelclub Alle Neune | Geburtstag",
+  "group": "Gruppe 2",
   "created": 1788282300
  },
  {
   "id": "00000000-0000-4000-8000-000000000004",
-  "name": "Gabi Roth",
-  "booker": "Gabi Roth",
+  "name": "Paul Becker",
+  "booker": "Petra Becker",
   "seat": null,
-  "note": "Wünsche: nicht mit Uwe Brandt",
+  "note": "Wünsche: mit Gabi Roth; vorne; Verein Kegelclub Alle Neune | Geburtstag",
   "group": "Gruppe 2",
   "created": 1788282300
  },
  {
   "id": "00000000-0000-4000-8000-000000000005",
-  "name": "Jens Roth",
-  "booker": "Gabi Roth",
+  "name": "Mia Becker",
+  "booker": "Petra Becker",
   "seat": null,
-  "note": "Wünsche: nicht mit Uwe Brandt",
+  "note": "Wünsche: mit Gabi Roth; vorne; Verein Kegelclub Alle Neune | Geburtstag",
   "group": "Gruppe 2",
   "created": 1788282300
  },
@@ -73,47 +73,65 @@
  },
  {
   "id": "00000000-0000-4000-8000-000000000009",
-  "name": "Anna Becker",
-  "booker": "Petra Becker",
+  "name": "Gabi Roth",
+  "booker": "Gabi Roth",
   "seat": null,
-  "note": "Wünsche: mit Gabi Roth; vorne; Verein Kegelclub Alle Neune | Geburtstag",
+  "note": "Wünsche: nicht mit Uwe Brandt",
   "group": "Gruppe 4",
   "created": 1788282300
  },
  {
   "id": "00000000-0000-4000-8000-000000000010",
-  "name": "Paul Becker",
-  "booker": "Petra Becker",
+  "name": "Jens Roth",
+  "booker": "Gabi Roth",
   "seat": null,
-  "note": "Wünsche: mit Gabi Roth; vorne; Verein Kegelclub Alle Neune | Geburtstag",
+  "note": "Wünsche: nicht mit Uwe Brandt",
   "group": "Gruppe 4",
   "created": 1788282300
  },
  {
   "id": "00000000-0000-4000-8000-000000000011",
-  "name": "Mia Becker",
-  "booker": "Petra Becker",
+  "name": "Nora Feld",
+  "booker": "Nora Feld",
   "seat": null,
-  "note": "Wünsche: mit Gabi Roth; vorne; Verein Kegelclub Alle Neune | Geburtstag",
-  "group": "Gruppe 4",
+  "note": "Wünsche: Bereich Empore 3; mit Lea Sommer | Torte",
+  "group": "Gruppe 5",
   "created": 1788282300
  },
  {
   "id": "00000000-0000-4000-8000-000000000012",
-  "name": "Karin von der Heide",
-  "booker": "Karin von der Heide",
+  "name": "Jan Feld",
+  "booker": "Nora Feld",
   "seat": null,
-  "note": "Wünsche: barrierefrei",
+  "note": "Wünsche: Bereich Empore 3; mit Lea Sommer | Torte",
   "group": "Gruppe 5",
   "created": 1788282300
  },
  {
   "id": "00000000-0000-4000-8000-000000000013",
+  "name": "Ole Winter",
+  "booker": "Ole Winter",
+  "seat": null,
+  "note": "Wünsche: mit Karin von der Heide; Verein tennis 09",
+  "group": "",
+  "created": 1788282300
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000014",
+  "name": "Karin von der Heide",
+  "booker": "Karin von der Heide",
+  "seat": null,
+  "note": "Wünsche: barrierefrei",
+  "group": "Gruppe 6",
+  "created": 1788282300
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000015",
   "name": "Max von der Heide",
   "booker": "Karin von der Heide",
   "seat": null,
   "note": "Wünsche: barrierefrei",
-  "group": "Gruppe 5",
+  "group": "Gruppe 6",
   "created": 1788282300
  }
 ]

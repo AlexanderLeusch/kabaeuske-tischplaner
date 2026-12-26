@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {buildRoom} from './auditorium.js?v=20261224a';
-import {stageSet,onStage,SIZE} from './stage.js?v=20261224a';
+import {buildRoom} from './auditorium.js?v=20261226a';
+import {stageSet,onStage,SIZE} from './stage.js?v=20261226a';
 
 export function viewer(panel,rows,resize) {
   const canvas=panel.querySelector('canvas'), pins=panel.querySelector('.pins');
@@ -82,7 +82,29 @@ export function viewer(panel,rows,resize) {
       if(previous===b.dataset.pin) b.focus({preventScroll:true});
     }
     if(detail) detail.seats.forEach((v,i)=>pin(v,focus,i+1));
-    else if (!roof.visible) {
+    else if (!roof.visible && !admin) {
+      // Besucher wählen den Bereich: je Reihe eine Fläche über allen Tischen und Stühlen
+      ['Empore 3','Empore 2','Empore 1','Parkett'].forEach((name,i)=>{
+        const points=rows[3-i].flatMap(({nr})=>positions.find(p=>p.nr===nr).seats).flatMap(p=>[[-.3,-.45],[.3,.5]].map(([x,y])=>p.clone().add(new T.Vector3(x,y,0)).project(camera)));
+        const xs=points.map(p=>(p.x+1)*50), ys=points.map(p=>(1-p.y)*50);
+        const left=Math.min(...xs)-1, top=Math.min(...ys)-.6;
+        const info=get(name), b=document.createElement('button'), text=document.createElement('span'), small=document.createElement('small');
+        b.type='button';
+        b.className='zone-area';
+        b.dataset.pin=name;
+        Object.assign(b.style,{left:left+'%',top:top+'%',width:Math.max(...xs)+1-left+'%',height:Math.max(...ys)+.6-top+'%'});
+        b.disabled=info.disabled;
+        b.setAttribute('aria-pressed',String(info.selected));
+        b.setAttribute('aria-label',name+(info.status && ', '+info.status));
+        b.onclick=info.click;
+        small.textContent=info.status;
+        text.textContent=name;
+        text.append(small);
+        b.append(text);
+        pins.append(b);
+        if(previous===name) b.focus({preventScroll:true});
+      });
+    } else if (!roof.visible) {
       // Bereiche klein im rechten Gang neben ihrer Reihe
       ['Parkett','Empore 1','Empore 2','Empore 3'].forEach((name,i)=>{
         const {y,z}=positions.find(p=>p.nr===rows[i].at(-1).nr).center;

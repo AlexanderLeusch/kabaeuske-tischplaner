@@ -184,8 +184,8 @@ window.startPlanner = function (storage) {
         reservedSeat = Number(match[2]);
         pins[localId] = table.id;
       }
-      const { vorname, nachname, gruppe, praef, bemerkung, verein } = list[ids.size - 1];
-      guests.push({ id: localId, vorname, nachname, gruppe, praef, bemerkung, verein, reservedSeat });
+      const { vorname, nachname, gruppe, praef, bemerkung, verein, bereich } = list[ids.size - 1];
+      guests.push({ id: localId, vorname, nachname, gruppe, praef, bemerkung, verein, bereich, reservedSeat });
     }
     const kept = state.show && state.show !== key;
     if (!confirmed && !kept && (state.guests.length || JSON.stringify(state.tables) !== JSON.stringify(P.defaultTables())) && !confirm(`${guests.length} Reservierungen für ${date} laden und verteilen?\n\nDie bisherige Gästeliste, Tischkonfiguration und Verteilung werden ersetzt. ${seats.size} feste Plätze bleiben reserviert. Änderungen im Plan gelten nur auf diesem Gerät.`)) return false;
@@ -261,6 +261,7 @@ window.startPlanner = function (storage) {
     for (const t of p.together) out.push(`<span class="tag with${t.fuzzy ? ' fuzzy' : ''}" title="${esc(t.ids.map(i => fullName(state.guests[i])).join(', '))}">🤝 ${esc(t.label)}${t.ids.length > 1 ? ' · ' + t.ids.length : ''}</span>`);
     for (const t of p.avoid) out.push(`<span class="tag avoid${t.fuzzy ? ' fuzzy' : ''}" title="${esc(t.ids.map(i => fullName(state.guests[i])).join(', '))}">🚫 ${esc(t.label)}</span>`);
     for (const z of p.zones) out.push(`<span class="tag zone">${ZONE_ICON[z]} ${esc(ZONE_LABEL[z])}</span>`);
+    if (p.area) out.push(`<span class="tag zone" title="Bei der Reservierung gewählt">🎟 ${esc(p.area)}</span>`);
     if (p.table != null) out.push(`<span class="tag table"># Tisch ${p.table}</span>`);
     for (const n of p.notes) out.push(`<span class="tag note" title="nicht verplant, nur Notiz">„${esc(n)}“</span>`);
     return out.join('');

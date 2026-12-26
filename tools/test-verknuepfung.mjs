@@ -10,7 +10,7 @@ const P = require('../js/parse.js');
 const A = require('../js/allocate.js');
 const { toGuests, workbook, packNote, unpackNote, splitName } = require('../js/gaesteliste.js');
 const rows = JSON.parse(readFileSync(new URL('testdaten/reservierungen.json', import.meta.url), 'utf8'));
-assert.equal(rows.length, 13);
+assert.equal(rows.length, 15);
 
 // Wünsche überstehen den Weg durch das Hinweisfeld
 assert.deepEqual(unpackNote(packNote({ mit: ['Gabi Roth'], nicht: ['Uwe Brandt'], bereich: 'empore', rand: true, verein: 'Club 9' }, 'Torte | Kerzen')),
@@ -33,7 +33,8 @@ assert.deepEqual(splitName('Anna Lena Becker'), { vorname: 'Anna Lena', nachname
   const sheet = name => XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1 });
   const list = sheet('Sa 10.10.');
   assert.deepEqual(list[0], SEASON_COLUMNS);
-  assert.equal(list.length, 14);
+  assert.equal(list.length, 16);
+  assert.deepEqual([list.find(l => l[4] === 'Jan Feld')[7], list.find(l => l[4] === 'Nora Feld')[8]], ['Empore 3', 'Bereich Empore 3; mit Lea Sommer']);
   const mia = list.find(l => l[4] === 'Mia Becker');
   assert.deepEqual([mia[2], mia[3], mia[7], mia[11]], ['Petra Becker', 3, 'Platz folgt', 12]);
   assert.match(mia[0] + ' ' + mia[1], /^\d\d\.\d\d\.\d{4} \d\d:\d\d$/);
@@ -41,7 +42,7 @@ assert.deepEqual(splitName('Anna Lena Becker'), { vorname: 'Anna Lena', nachname
   assert.deepEqual(rosa.slice(5, 8), [12, 3, 'selbst gewählt']);
   assert.equal(list.filter(l => l[9] === 'Kegelclub Alle Neune').length, 1);
   assert.equal(sheet('So 11.10.').length, 1);
-  assert.deepEqual(sheet('Übersicht').at(-1), ['Gesamt', '', '', 7, 13, 2, 11, 259, 156]);
+  assert.deepEqual(sheet('Übersicht').at(-1), ['Gesamt', '', '', 8, 15, 2, 13, 257, 180]);
 }
 
 // Excel schreiben und mit dem Import des Tischplaners wieder einlesen
@@ -49,7 +50,7 @@ const file = XLSX.write(workbook(rows, 'Sa., 10.10.2026', P.defaultTables(), XLS
 const data = P.readWorkbook(XLSX.read(file), XLSX);
 assert.deepEqual(data.warnings, []);
 assert.equal(data.tablesFromFile, true);
-const pick = g => [g.vorname, g.nachname, g.gruppe, g.praef, g.bemerkung];
+const pick = g => [g.vorname, g.nachname, g.gruppe, g.praef, g.bemerkung, g.bereich];
 assert.deepEqual(data.guests.map(pick), toGuests(rows).map(pick));
 
 const at = (name, list = data.guests) => list.findIndex(g => `${g.vorname} ${g.nachname}` === name);
@@ -72,7 +73,24 @@ assert.equal(table('Anna Becker'), table('Gabi Roth'));
 assert.equal(table('Anna Becker'), table('Mia Becker'));
 assert.notEqual(table('Gabi Roth'), table('Uwe Brandt'));
 assert.equal(table('Ole Winter'), table('Lea Sommer'));
+// Der gewählte Bereich gilt für die ganze Gruppe und geht vor dem Wunsch nach Tischnachbarn
+for (const name of ['Nora Feld', 'Jan Feld']) assert.equal(data.tables.find(t => t.id === table(name)).bereich, 'Empore 3');
+assert.equal(data.guests[at('Nora Feld')].praef, 'mit Lea Sommer');
 assert.ok(data.tables.find(t => t.id === table('Karin von der Heide')).tags.includes('barrierefrei'));
+
+// Ausverkaufter Saal, alle mit gewähltem Bereich: niemand sitzt woanders, kein Tisch ist überbelegt
+await Promise.all([1, 2, 3].map(async seed => {
+  const sizes = [[4, 4, 4, 4, 4, 4, 4], [8, 8, 8, 4], [3, 5, 2, 6, 10, 1, 1], [10, 10, 10, 6, 4], [2, 2, 3, 5, 6, 8, 9, 5]];
+  const full = [['Empore 2', sizes[seed - 1]], ['Empore 3', sizes[seed % 3]], ['Parkett', sizes[3]], ['Empore 1', sizes[4]]];
+  const crowd = [];
+  full.forEach(([zone, groups]) => groups.forEach((n, k) => { for (let i = 0; i < n; i++) crowd.push({ name: 'Gast' + crowd.length + ' Haus' + zone.length + zone.at(-1) + k, booker: '', seat: null, group: zone + k, note: packNote({ zone }) }); }));
+  assert.equal(crowd.length, 136);
+  const people = toGuests(crowd).map((g, i) => ({ ...g, id: 'x' + i }));
+  const prefs = P.analyze(people), tables = P.defaultTables();
+  const plan = await A.allocate(people, prefs, tables, { seed });
+  const result = A.evaluate(people, prefs, tables, plan.assign);
+  assert.deepEqual([result.overfull, result.conflicts, result.zonePct, result.unplaced], [[], 0, 100, 0]);
+}));
 
 // Doppelte oder unbekannte feste Plätze blockieren den Import nicht
 const broken = workbook(rows, 'Test', P.defaultTables(), XLSX);

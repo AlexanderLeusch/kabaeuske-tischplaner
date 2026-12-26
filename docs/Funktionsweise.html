@@ -175,11 +175,14 @@
 
 <h3>4.1 Einheiten statt Einzelpersonen</h3>
 <p>Alle Gäste mit derselben Gruppe/Buchung werden zu einer <strong>Einheit</strong> zusammengefasst und nur gemeinsam
-   verschoben. Damit kann eine Buchung gar nicht auseinandergerissen werden. Das ist eine harte Regel und keine Abwägung.</p>
+   verschoben. Eine Buchung bleibt so zusammen, solange es einen Tisch mit genug freien Plätzen gibt.</p>
 <ul>
   <li><strong>Zu große Gruppen</strong> (mehr Personen als der größte Tisch Plätze hat) werden auf so wenige Tische wie
       möglich aufgeteilt, in gleich große Teile. Personen mit gleichem Nachnamen bleiben dabei möglichst zusammen.
       Im Beispiel wird der Schützenzug mit 11 Personen auf 2 Tische verteilt.</li>
+  <li><strong>Gebuchter Bereich:</strong> Wer bei der Reservierung das Parkett oder eine Empore gewählt hat, bekommt nur dort einen Tisch.</li>
+  <li><strong>Letzter Ausweg:</strong> Haben alle passenden Tische nur noch einzelne Plätze frei, wird eine Gruppe auf zwei Tische
+      geteilt. Der Planer nennt sie unter den Hinweisen.</li>
   <li><strong>Feste Tische</strong> („Tisch 12“ oder eine manuelle Fixierung 📌) binden die Einheit an diesen Tisch.</li>
   <li>Wird ein einzelner Gast manuell verschoben, gilt er ab dann als eigene, fixierte Einheit.</li>
 </ul>
@@ -199,6 +202,7 @@
   <tr><td>Nicht-Wunsch verletzt</td><td>−60</td><td>Sechsmal so stark wie ein Zusammen-Wunsch. Lieber einen Wunsch nicht erfüllen, als zwei Personen zusammenzusetzen, die sich nicht sehen wollen.</td></tr>
   <tr><td>Bereich erfüllt</td><td>+5</td><td>„vorne“, „Empore“ usw. sind nett, aber nachrangig zu Personenwünschen.</td></tr>
   <tr><td>Barrierefrei erfüllt</td><td>+40</td><td>Ein Rollstuhl kommt nicht auf die Empore. Dieser Wunsch setzt sich fast immer durch.</td></tr>
+  <tr><td>Außerhalb des gebuchten Bereichs</td><td>−1000 je Person</td><td>Der Bereich aus der Reservierung ist zugesagt und kein bloßer Wunsch.</td></tr>
   <tr><td>Überbelegung</td><td>−400 je Person</td><td>Praktisch verboten. Überbelegt wird nur, wenn insgesamt zu wenige Plätze da sind.</td></tr>
   <tr><td>Gleichmäßige Auslastung</td><td>−0,8 × Abweichung²</td><td>Verhindert halbleere Tische neben vollen. Die Soll-Belegung ist proportional zur Platzzahl (bei 132 Gästen und 136 Plätzen etwa 97 % je Tisch).</td></tr>
 </table>

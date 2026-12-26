@@ -1,6 +1,6 @@
 # Kabäuske | Tischplanung von der Gästeliste bis zum Einlass
 
-Stand 24. Dezember 2026 · [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/) · [Regelbuch](../RULES.md) · [Erklärung als PDF](Tischplaner_Funktionsweise.pdf)
+Stand 26. Dezember 2026 · [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/) · [Regelbuch](../RULES.md) · [Erklärung als PDF](Tischplaner_Funktionsweise.pdf)
 
 Die Verwaltung kann hier die Buchungen aus der [Reservierung](https://github.com/AlexanderLeusch/kabaeuske) oder eine Excel-Liste im Saalplan prüfen, verteilen und für den Einlass ausgeben. Verwende im Testbetrieb fiktive Namen. Wie Gäste buchen, steht in der [Anleitung der Reservierung](https://github.com/AlexanderLeusch/kabaeuske/blob/main/docs/WALKTHROUGH.md).
 
@@ -14,16 +14,16 @@ Unter **Buchungen** siehst du vorab Auslastung, Saalbelegung und alle Reservieru
 
 1. Im **Saalplan** wählst du die Vorstellung. Ihre Buchungen werden geladen und verteilt, ein früherer Plan dieser Vorstellung erscheint wieder. **Laden & verteilen** übernimmt neue Buchungen. Bei einem leeren Termin bleibt der bisherige Plan erhalten.
 2. Prüfe vor dem Bestätigen, ob ein vorhandener Plan noch gebraucht wird. Sichere ihn über **Excel**. Der Import ersetzt die lokale Planung einschließlich Tischkonfiguration.
-3. Kontrolliere in der Gästeliste Termin, Anzahl und feste Plätze. Flexible Tickets werden beim Laden automatisch verteilt.
+3. Kontrolliere in der Gästeliste Termin, Anzahl und gebuchte Bereiche. Die Tische werden beim Laden automatisch verteilt.
 4. Prüfe im **Saalplan** das Ergebnis. Mit **Automatisch verteilen** kannst du erneut rechnen lassen. Feste Plätze bleiben erhalten. Prüfe nach dem Lauf insbesondere „Ohne Tisch“ und „Offene Wünsche“.
 
-Die Onlinebuchungen werden als Momentaufnahme geladen. Die lokale Platzverteilung wird nicht an den Buchungsdienst zurückgeschrieben. Wenn weitere Buchungen eingehen, können Gäste online noch einen Stuhl wählen, den du lokal bereits einem flexiblen Ticket zugeordnet hast. Deshalb den endgültigen Plan erst nach Ende der Buchungsannahme aus dem neuesten Stand erstellen. Eine automatische Reservierungssperre zum Vorstellungsbeginn ist derzeit nicht eingerichtet.
+Die Onlinebuchungen werden als Momentaufnahme geladen. Die lokale Platzverteilung wird nicht an den Buchungsdienst zurückgeschrieben. Wenn weitere Buchungen eingehen, kann ein Bereich voller werden, als dein lokaler Plan zeigt. Deshalb den endgültigen Plan erst nach Ende der Buchungsannahme aus dem neuesten Stand erstellen. Eine automatische Reservierungssperre zum Vorstellungsbeginn ist derzeit nicht eingerichtet.
 
 ### Reservierungen als Excel ausgeben
 
 1. Im **Saalplan** die Vorstellung wählen und auf **Als Excel speichern** klicken. Der lokale Plan bleibt unverändert.
-2. Die Datei enthält die Blätter „Gäste“, „Tische“ und „Hinweise“. Namen, Gruppen, Wünsche und feste Plätze stehen in den Spalten, die der Import liest. Welche Angabe wohin gehört, steht im [Regelbuch](../RULES.md#2-was-aus-der-buchung-ankommt).
-3. Bei Bedarf in Excel ergänzen, zum Beispiel telefonische Reservierungen. Danach unter **Excel-Import** öffnen und den **Saalplan** aufrufen. Selbst gewählte Stühle bleiben gesperrt, alle anderen Gäste werden verteilt.
+2. Die Datei enthält die Blätter „Gäste“, „Tische“ und „Hinweise“. Namen, Gruppen, Wünsche und der gebuchte Bereich stehen in den Spalten, die der Import liest. Welche Angabe wohin gehört, steht im [Regelbuch](../RULES.md#2-was-aus-der-buchung-ankommt).
+3. Bei Bedarf in Excel ergänzen, zum Beispiel telefonische Reservierungen. Danach unter **Excel-Import** öffnen und den **Saalplan** aufrufen. Der gebuchte Bereich bleibt verbindlich, fest eingetragene Stühle bleiben gesperrt.
 
 „Laden & verteilen“ nutzt dieselbe Umwandlung ohne Umweg über eine Datei.
 
@@ -41,11 +41,11 @@ Eine Google Tabelle kann alle Buchungen alle zehn Minuten selbst abholen, auch w
 
 ## 2. Saalplan lesen und korrigieren
 
-[hall.js](../js/hall.js) verbindet die bestehende Sitzplatzwahl mit [viewer.js](../js/viewer.js). [auditorium.js](../js/auditorium.js) baut den Raum mit der lokal eingebundenen Three.js-Bibliothek auf.
+[hall.js](../js/hall.js) verbindet den Saalplan mit [viewer.js](../js/viewer.js). [auditorium.js](../js/auditorium.js) baut den Raum mit der lokal eingebundenen Three.js-Bibliothek auf.
 
 ![Blick von der Bühne auf die drei Emporen](../images/zuschauerraum.png)
 
-Im Standardsaal öffnet sich bei WebGL-Unterstützung die **3D-Ansicht**. Ein Klick auf die Tischnummer zeigt die Stühle. Besucher wählen dort ihre Platznummer, das Team sieht die Belegung und die zugehörige Liste. **Alle Tische** führt zurück. Bei geöffnetem Tisch zeigt **Bühnenblick** die Sicht von diesem Platz, über die Nummern im Bild wechselst du den Stuhl. Aus der Übersicht ohne gewählten Stuhl gilt die Sicht aus der Saalmitte. **Bühnenblick** zeigt aus dem Saal die Bühne mit einer Beispielkulisse, gekennzeichnet als Demo-Bild. Die Maße sind aus dem Foto geschätzt. **Plan** zeigt die Übersicht für das Verschieben von Gästen und steht auch ohne 3D zur Verfügung. Beim Drucken stehen die Namen und Platznummern im Fensterrahmen neben der Tischnummer.
+Im Standardsaal öffnet sich bei WebGL-Unterstützung die **3D-Ansicht**. Ein Klick auf die Tischnummer zeigt die Stühle. Das Team sieht die Belegung und die zugehörige Liste. **Alle Tische** führt zurück. Bei geöffnetem Tisch zeigt **Bühnenblick** die Sicht von diesem Platz, über die Nummern im Bild wechselst du den Stuhl. Aus der Übersicht ohne gewählten Stuhl gilt die Sicht aus der Saalmitte. **Bühnenblick** zeigt aus dem Saal die Bühne mit einer Beispielkulisse, gekennzeichnet als Demo-Bild. Die Maße sind aus dem Foto geschätzt. **Plan** zeigt die Übersicht für das Verschieben von Gästen und steht auch ohne 3D zur Verfügung. Beim Drucken stehen die Namen und Platznummern im Fensterrahmen neben der Tischnummer.
 
 Im Plan liegt die Bühne unten. Von dort folgen Parkett und drei Emporen. Die Fotoansicht legt geschätzte Positionen über das Saalfoto und ist bei mehr als vier Bereichen oder mehr als fünf Tischen in einer Reihe nicht verfügbar. Lokale Änderungen am Saal verändern die öffentliche Buchungsansicht nicht.
 

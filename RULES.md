@@ -1,6 +1,6 @@
 # Kabäuske | Regelbuch des Tischplaners
 
-Stand 24. Dezember 2026 · [Anleitung und Technik](docs/WALKTHROUGH.md) · [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/)
+Stand 26. Dezember 2026 · [Anleitung und Technik](docs/WALKTHROUGH.md) · [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/)
 
 Dieses Regelbuch beschreibt das Verhalten der Software. Die Regeln für Buchung, Preis und Stornierung stehen im [Regelbuch der Reservierung](https://github.com/AlexanderLeusch/kabaeuske/blob/main/RULES.md).
 
@@ -21,10 +21,10 @@ Der Tischplaner ist für das Team gedacht. „Laden & verteilen“ übernimmt ei
 | Bevorzugter Bereich, Tisch am Rand | Nein | Präferenzen · „vorne“, „hinten“, „Empore“, „Randplatz“ |
 | Platz ohne Stufen | Nein | Präferenzen · „barrierefrei“ |
 | Verein, Firma oder Freundeskreis | Nein | Verein. Reservierungen mit gleichem Namen werden gegenseitig als „mit …“ eingetragen |
-| Selbst gewählter Stuhl | Je nach Weg | Fester Tisch, Fester Platz |
+| Selbst gewählter Bereich (Parkett, Empore 1 bis 3) | Je nach Weg | Fester Bereich. Verbindlich, der Tisch wird nur dort gesucht |
 | Besonderer Hinweis | Nein | Bemerkung. Wird angezeigt, aber nicht automatisch ausgewertet |
 
-Bei fester Platzwahl entfallen die Wünsche zu Tischnachbarn und Bereich. Wünsche und Hinweis dürfen zusammen 180 Zeichen lang sein. Im Test nur fiktive Namen und Wünsche verwenden, keine Gründe oder Diagnosen. Ein Wunsch reserviert keinen Platz. Das Team prüft ihn bei der Planung.
+Wer den Bereich selbst wählt, kann trotzdem Tischnachbarn, Verein und Randplatz angeben. Nur der Wunsch „Bevorzugter Bereich“ entfällt dann. Bereich, Wünsche und Hinweis dürfen zusammen 180 Zeichen lang sein. Im Test nur fiktive Namen und Wünsche verwenden, keine Gründe oder Diagnosen. Ein Wunsch reserviert keinen Platz. Das Team prüft ihn bei der Planung.
 
 **Für das Team** bleiben bereits importierte Pläne und Ausdrucke unverändert. Vor der Ausgabe den bisherigen Plan sichern, die Vorstellung erneut über „Laden & verteilen“ abrufen und die Zuteilung prüfen. Das Entfernen eines Gastes in einer lokalen Liste storniert keine Onlinebuchung.
 
@@ -44,9 +44,10 @@ Die Nummerierung beginnt pro Tisch bei 1. Von der Bühne aus gesehen stehen 1–
 
 ## 4. Platzvergabe
 
-- **Reserviert** bedeutet, dass Tisch und Stuhl feststehen. Der Planer schützt diese Plätze vor Verschieben und dem Lösen manueller Fixierungen.
+- **Gebuchter Bereich** bedeutet, dass die Reservierung für das Parkett oder eine bestimmte Empore gilt. Die automatische Verteilung bleibt in diesem Bereich. Wer von Hand in einen anderen Bereich gesetzt wird, erscheint als Konflikt.
+- **Reserviert** bedeutet, dass Tisch und Stuhl feststehen, zum Beispiel aus einer Excel-Liste. Der Planer schützt diese Plätze vor Verschieben und dem Lösen manueller Fixierungen.
 - **Manuell fixiert** bedeutet, dass der Gast bei weiteren automatischen Läufen an diesem Tisch bleibt. Die Fixierung lässt sich lösen. Die genaue Stuhlnummer kann sich ändern.
-- **Excel-Gruppen** werden möglichst zusammen verteilt. Bei zu großen Gruppen sortiert die Software nach Nachnamen und teilt die Gruppe auf. Einzelne Fixierungen können die Gruppe trennen.
+- **Gruppen** werden möglichst zusammen verteilt. Bei zu großen Gruppen sortiert die Software nach Nachnamen und teilt die Gruppe auf. Passt eine Gruppe an keinen Tisch mehr, weil alle nur noch einzelne Plätze frei haben, sitzt sie an zwei Tischen. Der Planer nennt sie dann unter den Hinweisen. Einzelne Fixierungen können die Gruppe trennen.
 - **Tischwünsche** gelten nach den Fixierungen. Bei widersprüchlichen Tischwünschen in derselben Gruppe verwendet das Programm den ersten gültigen. Unbekannte Tischnummern erscheinen als Hinweis.
 - **Sitzwünsche** nach Nähe, Abstand und Bereich fließen in die Bewertung ein. „Nicht neben“ bezieht sich auf den ganzen Tisch. Die Software berechnet keine Abstände zwischen einzelnen Stühlen.
 - **Überbelegung** wird bei importierten Onlinebuchungen verhindert. In einer freien Excel-Planung sind Überbelegungen möglich und müssen vor der Ausgabe geprüft werden.

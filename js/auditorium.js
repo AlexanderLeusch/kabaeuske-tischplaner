@@ -345,6 +345,7 @@ export function buildRoom(scene, rows, repaint) {
   part(green,-1.15,AISLE+1.05,rear,1.5,2.1,.06);
   part(linen,-1.15,AISLE+1.02,rear+.03,1.36,2.03,.04);
   part(steel,-.6,AISLE+1,rear+.07,.14,.04,.05);
+  part(label(['Garderobe'],512,96,'#fff9e3','#582141','#fff9e3'),-1.15,AISLE+2.3,rear+.05,2,.375,1,plane);
   for(let i=0;i<5;i++) {
     const x=[-5.6,-3.4,1.5,3.7,5.9][i];
     part(steel,x,2.42,rear,1.74,1.16,.07);

@@ -9,10 +9,13 @@
  *     Gesamtbewertung verbessert (mit kontrolliert erlaubten Verschlechterungen,
  *     um lokalen Optima zu entkommen). Mehrere Durchläufe, der beste gewinnt.
  *
+ *  4. Passen die Gruppen nicht ohne Rest an die Tische, wird eine Gruppe auf zwei Tische geteilt.
+ *
  * Bewertung (höher = besser):
  *  + Wunsch „mit X“ erfüllt          W.together je Wunsch (anteilig bei Familien/Gruppen)
  *  − „nicht mit X“ am selben Tisch   W.avoid je Person
  *  + Bereichswunsch erfüllt           W.zone (barrierefrei: W.access)
+ *  − Außerhalb des gewählten Bereichs W.fixed je Person (Bereich aus der Reservierung ist verbindlich)
  *  − Tisch überbelegt                 W.overflow je Person zu viel
  *  − ungleichmäßige Auslastung        W.balance · (Belegung − Soll)²
  *                                     (bei schwach gebuchtem Saal entsprechend geringer)
@@ -65,6 +68,15 @@
       }
     });
 
+    // Bei der Reservierung gewählter Bereich
+    const areas = new Set(tables.map(t => normKey(t.bereich)));
+    const area = guests.map((g, i) => {
+      const a = fixed[i] < 0 && normKey(prefs[i] && prefs[i].area);
+      if (a && !areas.has(a)) { info.push(`${g.vorname} ${g.nachname}: Bereich „${prefs[i].area}“ gibt es nicht. Die Vorgabe wird ignoriert.`); return ''; }
+      return a || '';
+    });
+    const areaCap = a => Math.max(...tables.filter(t => normKey(t.bereich) === a).map(t => t.cap));
+
     // Einheiten aus Gruppen
     const groups = new Map();
     guests.forEach((g, i) => {
@@ -78,11 +90,12 @@
       // Fester Tisch der Einheit: erster Wunsch gewinnt
       let fx = -1;
       for (const m of members) if (fixed[m] >= 0) { fx = fixed[m]; break; }
-      const limit = fx >= 0 ? cap[fx] : maxCap;
+      const size1 = area[members[0]] ? areaCap(area[members[0]]) : maxCap;
+      const limit = fx >= 0 ? cap[fx] : size1;
       if (members.length > limit && key.startsWith('G:')) {
         // Aufteilen, Familien (gleicher Nachname) möglichst beisammen
         const sorted = [...members].sort((a, b) => guests[a].nachname.localeCompare(guests[b].nachname, 'de'));
-        const k = Math.ceil(members.length / maxCap);
+        const k = Math.ceil(members.length / size1);
         const size = Math.ceil(members.length / k);
         for (let c = 0; c < k; c++) units.push({ members: sorted.slice(c * size, (c + 1) * size), fixed: c === 0 ? fx : -1, split: true });
         info.push(`Gruppe „${guests[members[0]].gruppe}“ (${members.length} Personen) ist größer als ein Tisch und wird auf ${k} Tische aufgeteilt.`);
@@ -115,6 +128,7 @@
     for (let g = 0; g < G; g++) for (let t = 0; t < T; t++) {
       let v = 0;
       for (const z of zones[g]) if (tagSet[t].has(z)) v += z === 'barrierefrei' ? W.access : W.zone;
+      if (area[g] && normKey(tables[t].bereich) !== area[g]) v -= W.fixed;
       zoneVal[g * T + t] = v;
     }
     const target = cap.map(c => (c * Math.min(G, totalCap)) / totalCap);
@@ -248,6 +262,47 @@
   }
 
   /**
+   * Zu volle Tische auflösen: Ein Teil einer Gruppe wechselt an einen freien Tisch, möglichst im selben Bereich.
+   * Nötig, wenn zum Beispiel sieben Vierergruppen vier Siebenertische füllen.
+   */
+  function relieve(m, tableOf) {
+    const occ = new Float64Array(m.T);
+    for (const t of tableOf) occ[t]++;
+    for (let step = 0; step < m.G; step++) {
+      const from = occ.findIndex((n, t) => n > m.cap[t]);
+      if (from < 0) return;
+      let best = null;
+      m.units.forEach((u, ui) => {
+        const here = u.members.filter(g => tableOf[g] === from)
+          .sort((a, b) => m.guests[a].nachname.localeCompare(m.guests[b].nachname, 'de'));
+        if (u.fixed >= 0 || !here.length) return;
+        for (let to = 0; to < m.T; to++) {
+          const room = m.cap[to] - occ[to];
+          if (room <= 0) continue;
+          for (let n = 1; n <= Math.min(room, here.length); n++) {
+            const part = here.slice(-n);
+            for (const g of part) tableOf[g] = to;
+            occ[from] -= n; occ[to] += n;
+            // Möglichst niemanden allein an einen Tisch setzen
+            const alone = [n, here.length - n].filter(x => x === 1).length;
+            const score = fullScore(m, tableOf, occ) - (n < here.length ? 20 + 30 * alone : 0);
+            for (const g of part) tableOf[g] = from;
+            occ[from] += n; occ[to] -= n;
+            if (!best || score > best.score) best = { score, part, to, split: n < here.length && ui };
+          }
+        }
+      });
+      if (!best) return;
+      for (const g of best.part) tableOf[g] = best.to;
+      occ[from] -= best.part.length; occ[best.to] += best.part.length;
+      if (best.split !== false && !m.units[best.split].split) {
+        const g = m.guests[best.part[0]];
+        m.info.push(`Gruppe „${g.gruppe || g.nachname}“ sitzt an Tisch ${m.tables[from].nr} und ${m.tables[best.to].nr}, weil kein passender Tisch mehr genug freie Plätze hat.`);
+      }
+    }
+  }
+
+  /**
    * Hauptfunktion: liefert {assign: {guestId: tableId}, score, info}.
    */
   async function allocate(guests, prefs, tables, opts = {}) {
@@ -262,6 +317,7 @@
         ? p => opts.onProgress((r + p) / restarts) : null);
       if (!best || res.score > best.score) best = res;
     }
+    relieve(m, best.tableOf);
     if (opts.onProgress) await opts.onProgress(1);
     const assign = {};
     guests.forEach((g, i) => { assign[g.id] = tables[best.tableOf[i]].id; });
@@ -297,6 +353,11 @@
         items.push({ type: 'zone', zone: z, label: z, status: ok ? 'ok' : (z === 'barrierefrei' ? 'konflikt' : 'nein') });
         zoneTotal++; if (ok) zoneMet++;
         if (!ok && z === 'barrierefrei') conflicts++;
+      }
+      if (p.area && tables.some(x => normKey(x.bereich) === normKey(p.area))) {
+        const ok = t >= 0 && normKey(tables[t].bereich) === normKey(p.area);
+        items.push({ type: 'area', label: 'Gebuchter Bereich: ' + p.area, status: ok ? 'ok' : 'konflikt' });
+        zoneTotal++; if (ok) zoneMet++; else conflicts++;
       }
       if (p.table != null) {
         const ok = t >= 0 && tables[t].nr === p.table;

@@ -71,6 +71,7 @@
 .dash-card .dash-tile strong { font-size:20px; }
 .dash-zone { display:grid; grid-template-columns:74px 1fr; align-items:center; gap:8px; margin-bottom:8px; }
 .dash-zone-name { color:var(--muted); font-size:13px; }
+.dash-zone-name small { display:block; }
 .dash-tables { display:flex; justify-content:center; gap:8px; }
 .dash-table { flex:0 1 92px; display:grid; justify-items:center; gap:4px; padding:7px 4px; border:1px solid var(--linie); border-radius:10px; cursor:default; }
 .dash-table.full { background:var(--lila-zart); }
