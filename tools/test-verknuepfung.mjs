@@ -34,13 +34,13 @@ assert.deepEqual(splitName('Anna Lena Becker'), { vorname: 'Anna Lena', nachname
   const list = sheet('Sa 10.10.');
   assert.deepEqual(list[0], SEASON_COLUMNS);
   assert.equal(list.length, 16);
-  assert.deepEqual([list.find(l => l[4] === 'Jan Feld')[7], list.find(l => l[4] === 'Nora Feld')[8]], ['Empore 3', 'Bereich Empore 3; mit Lea Sommer']);
+  assert.deepEqual([list.find(l => l[4] === 'Jan Feld')[5], ...list.find(l => l[4] === 'Nora Feld').slice(5, 9)], ['Empore 3', 'Empore 3', undefined, undefined, 'Lea Sommer']);
   const mia = list.find(l => l[4] === 'Mia Becker');
-  assert.deepEqual([mia[2], mia[3], mia[7], mia[11]], ['Petra Becker', 3, 'Platz folgt', 12]);
+  assert.deepEqual([mia[2], mia[3], mia[5], mia[13]], ['Petra Becker', 3, '', 12]);
   assert.match(mia[0] + ' ' + mia[1], /^\d\d\.\d\d\.\d{4} \d\d:\d\d$/);
   const rosa = list.find(l => l[4] === 'Rosa Klein');
-  assert.deepEqual(rosa.slice(5, 8), [12, 3, 'selbst gewählt']);
-  assert.equal(list.filter(l => l[9] === 'Kegelclub Alle Neune').length, 1);
+  assert.deepEqual(rosa.slice(5, 8), ['Empore 2', 12, 3]);
+  assert.equal(list.filter(l => l[11] === 'Kegelclub Alle Neune').length, 1);
   assert.equal(sheet('So 11.10.').length, 1);
   assert.deepEqual(sheet('Übersicht').at(-1), ['Gesamt', '', '', 8, 15, 2, 13, 257, 180]);
 }

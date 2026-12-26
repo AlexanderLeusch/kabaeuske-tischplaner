@@ -50,6 +50,16 @@
 
   const zoneOf = note => /^Bereich (Parkett|Empore [1-3])$/.exec(unpackNote(note).wishes[0] || '')?.[1] || '';
 
+  const areaOfTable = table => table <= 5 ? 'Parkett' : table <= 10 ? 'Empore 1' : table <= 14 ? 'Empore 2' : 'Empore 3';
+  /** Zerlegt die Wünsche für die Buchungsliste: Tischnachbarn einzeln, Rest ohne den Bereich. */
+  function splitWishes(note) {
+    const { wishes, verein, hint } = unpackNote(note);
+    const names = start => wishes.filter(w => w.startsWith(start)).map(w => w.slice(start.length)).join(', ');
+    const zone = zoneOf(note) ? wishes[0] : null;
+    return { mit: names('mit '), nicht: names('nicht mit '), verein, hint,
+      rest: wishes.filter(w => w !== zone && !/^(nicht )?mit /.test(w)).join('; ') };
+  }
+
   /** Eine Zeile je Person. Wünsche stehen bei der ersten Person der Reservierung. */
   function toGuests(rows) {
     const seen = new Set();
@@ -140,7 +150,7 @@
    * Alle Buchungen der Saison: ein Blatt „Übersicht“ und je Vorstellung ein eigenes Blatt.
    * shows: [{ key, label, date, time, name, rows }]
    */
-  const SEASON_COLUMNS = ['Gebucht am', 'Uhrzeit', 'Gebucht von', 'Personen', 'Gast', 'Tisch', 'Platz', 'Platzwahl', 'Wünsche', 'Verein', 'Hinweis', 'Eintritt €'];
+  const SEASON_COLUMNS = ['Gebucht am', 'Uhrzeit', 'Gebucht von', 'Personen', 'Gast', 'Bereich', 'Tisch', 'Platz', 'Sitzt gern mit', 'Nicht mit', 'Weitere Wünsche', 'Verein', 'Hinweis', 'Eintritt €'];
   function seasonWorkbook(shows, XLSX, now, price) {
     const wb = XLSX.utils.book_new();
     const add = (name, data, widths, ref) => {
@@ -167,18 +177,18 @@
         const id = row.group || 'einzeln-' + i, first = !seen.has(id);
         seen.add(id);
         const { day: booked, clock } = bookedAt(row.created);
-        const { wishes, verein, hint } = first ? unpackNote(row.note) : { wishes: [], verein: '', hint: '' };
+        const wish = splitWishes(first ? row.note : '');
         const [table, seat] = (row.seat || '').split('-').map(Number);
         const size = row.group ? rows.filter(r => r.group === row.group).length : 1;
-        return [booked, clock, row.booker || row.name, size, row.name, table || null, seat || null,
-          row.seat ? 'selbst gewählt' : zoneOf(row.note) || 'Platz folgt', wishes.join('; '), verein, hint, price];
+        return [booked, clock, row.booker || row.name, size, row.name, table ? areaOfTable(table) : zoneOf(row.note), table || null, seat || null,
+          wish.mit, wish.nicht, wish.rest, wish.verein, wish.hint, price];
       });
       const sheet = [SEASON_COLUMNS, ...data];
       const weekday = date.slice(0, 2);
-      add(weekday + ' ' + day.slice(8) + '.' + day.slice(5, 7) + '.', sheet, [12, 9, 24, 10, 24, 7, 7, 15, 34, 20, 34, 10], 'A1:L' + sheet.length);
+      add(weekday + ' ' + day.slice(8) + '.' + day.slice(5, 7) + '.', sheet, [12, 9, 24, 10, 24, 12, 7, 7, 26, 26, 24, 20, 34, 10], 'A1:N' + sheet.length);
     }
     return wb;
   }
 
-  return { COLUMNS, NOTE_LIMIT, SEASON_COLUMNS, packNote, unpackNote, zoneOf, splitName, toGuests, workbook, bookedAt, seasonWorkbook };
+  return { COLUMNS, NOTE_LIMIT, SEASON_COLUMNS, packNote, unpackNote, zoneOf, splitWishes, splitName, toGuests, workbook, bookedAt, seasonWorkbook };
 });
